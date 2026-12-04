@@ -230,7 +230,7 @@
         showLoginView();
       }
     } catch {
-      showLoginView("Start the server with 'node server.js' and open http://localhost:3000.");
+      showLoginView("Unable to reach the authentication server.");
     }
   }
 
@@ -248,6 +248,11 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email }),
       });
+      const contentType = res.headers.get("content-type") || "";
+      if (!contentType.includes("application/json")) {
+        showLoginView(`Server error (HTTP ${res.status}). Make sure the Node server is running.`);
+        return;
+      }
       const data = await res.json();
       if (!res.ok) {
         showLoginView(data.error || "Sign in failed.");
@@ -256,7 +261,7 @@
         showAppView(data.email);
       }
     } catch {
-      showLoginView("Could not reach the server. Run 'node server.js' and open http://localhost:3000.");
+      showLoginView("Could not reach the server. Please make sure the Node server is running.");
     } finally {
       btnLoginEl.disabled = false;
     }
