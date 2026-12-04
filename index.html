@@ -7,9 +7,33 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <main class="app">
+  <section class="login-card" id="login-view" aria-label="Sign In">
+    <h1>Connect 4</h1>
+    <p class="login-subtitle">Sign in with an allowed email address to play.</p>
+    <form class="login-form" id="login-form">
+      <label class="sr-only" for="login-email">Email address</label>
+      <input
+        type="email"
+        id="login-email"
+        class="login-input"
+        placeholder="you@example.com"
+        autocomplete="email"
+        required
+      />
+      <button type="submit" class="btn btn-primary btn-full" id="btn-login">Sign In</button>
+    </form>
+    <p class="login-error hidden" id="login-error" role="alert"></p>
+  </section>
+
+  <main class="app hidden" id="app-view">
     <header class="header">
-      <h1>Connect 4</h1>
+      <div class="header-title">
+        <h1>Connect 4</h1>
+        <div class="user-bar">
+          <span class="user-email" id="user-email"></span>
+          <button id="btn-logout" class="btn-link" type="button">Sign out</button>
+        </div>
+      </div>
       <div class="controls-top">
         <div class="mode-toggle" role="group" aria-label="Game Mode">
           <button id="mode-pvp" class="btn btn-toggle active" type="button">2 Players</button>
