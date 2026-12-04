@@ -1,0 +1,7 @@
+{
+  "allowedEmails": [
+    "player1@example.com",
+    "player2@example.com",
+    "admin@example.com"
+  ]
+}
