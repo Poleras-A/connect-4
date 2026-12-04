@@ -158,6 +158,15 @@
   }
 
   // Browser UI controller
+  const loginViewEl = document.getElementById("login-view");
+  const appViewEl = document.getElementById("app-view");
+  const loginFormEl = document.getElementById("login-form");
+  const loginEmailEl = document.getElementById("login-email");
+  const loginErrorEl = document.getElementById("login-error");
+  const btnLoginEl = document.getElementById("btn-login");
+  const userEmailEl = document.getElementById("user-email");
+  const btnLogoutEl = document.getElementById("btn-logout");
+
   const boardEl = document.getElementById("board");
   const hoverRowEl = document.getElementById("hover-row");
   const statusTextEl = document.getElementById("status-text");
@@ -175,6 +184,8 @@
   const btnResetScores = document.getElementById("btn-reset-scores");
 
   const state = {
+    authenticated: false,
+    userEmail: "",
     board: Connect4Engine.createBoard(),
     currentPlayer: RED,
     vsAI: false,
@@ -185,6 +196,81 @@
     hoveredCol: -1,
     aiThinking: false,
   };
+
+  function showLoginView(errorMessage = "") {
+    state.authenticated = false;
+    state.userEmail = "";
+    appViewEl.classList.add("hidden");
+    loginViewEl.classList.remove("hidden");
+    if (errorMessage) {
+      loginErrorEl.textContent = errorMessage;
+      loginErrorEl.classList.remove("hidden");
+    } else {
+      loginErrorEl.classList.add("hidden");
+    }
+    loginEmailEl.focus();
+  }
+
+  function showAppView(email) {
+    state.authenticated = true;
+    state.userEmail = email;
+    userEmailEl.textContent = email;
+    loginErrorEl.classList.add("hidden");
+    loginViewEl.classList.add("hidden");
+    appViewEl.classList.remove("hidden");
+  }
+
+  async function checkSession() {
+    try {
+      const res = await fetch("/api/me");
+      if (res.ok) {
+        const data = await res.json();
+        showAppView(data.email);
+      } else {
+        showLoginView();
+      }
+    } catch {
+      showLoginView("Start the server with 'node server.js' and open http://localhost:3000.");
+    }
+  }
+
+  loginFormEl.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = loginEmailEl.value.trim();
+    if (!email) return;
+
+    btnLoginEl.disabled = true;
+    loginErrorEl.classList.add("hidden");
+
+    try {
+      const res = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showLoginView(data.error || "Sign in failed.");
+      } else {
+        loginFormEl.reset();
+        showAppView(data.email);
+      }
+    } catch {
+      showLoginView("Could not reach the server. Run 'node server.js' and open http://localhost:3000.");
+    } finally {
+      btnLoginEl.disabled = false;
+    }
+  });
+
+  btnLogoutEl.addEventListener("click", async () => {
+    try {
+      await fetch("/api/logout", { method: "POST" });
+    } finally {
+      state.scores = { [RED]: 0, [YELLOW]: 0, draws: 0 };
+      startNewRound();
+      showLoginView();
+    }
+  });
 
   function getPlayerLabel(player) {
     if (player === RED) return "Player 1";
@@ -412,6 +498,7 @@
   });
 
   document.addEventListener("keydown", (e) => {
+    if (!state.authenticated) return;
     if (e.key >= "1" && e.key <= "7") {
       handleColumnClick(Number(e.key) - 1);
     }
@@ -420,4 +507,5 @@
   buildBoardDOM();
   renderBoard();
   updateStatusUI();
+  checkSession();
 })();
