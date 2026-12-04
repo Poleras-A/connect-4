@@ -154,9 +154,10 @@ function createAppServer(options = {}) {
 
 if (require.main === module) {
   const port = Number(process.env.PORT) || 3000;
+  const host = "0.0.0.0";
   const server = createAppServer();
-  server.listen(port, () => {
-    console.log(`Connect 4 server running at http://localhost:${port}`);
+  server.listen(port, host, () => {
+    console.log(`Connect 4 server running at http://${host}:${port}`);
   });
 }
 
