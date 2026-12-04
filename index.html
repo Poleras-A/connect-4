@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Connect 4</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <h1>Connect 4</h1>
+      <div class="controls-top">
+        <div class="mode-toggle" role="group" aria-label="Game Mode">
+          <button id="mode-pvp" class="btn btn-toggle active" type="button">2 Players</button>
+          <button id="mode-ai" class="btn btn-toggle" type="button">vs. AI</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="scoreboard" aria-label="Scoreboard">
+      <div class="score-card player-red" id="card-red">
+        <span class="disc-badge red"></span>
+        <div class="score-info">
+          <span class="player-name" id="name-red">Player 1</span>
+          <span class="score-value" id="score-red">0</span>
+        </div>
+      </div>
+
+      <div class="score-card draws">
+        <div class="score-info">
+          <span class="player-name">Draws</span>
+          <span class="score-value" id="score-draws">0</span>
+        </div>
+      </div>
+
+      <div class="score-card player-yellow" id="card-yellow">
+        <span class="disc-badge yellow"></span>
+        <div class="score-info">
+          <span class="player-name" id="name-yellow">Player 2</span>
+          <span class="score-value" id="score-yellow">0</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="status-bar" aria-live="polite">
+      <span class="status-disc red" id="status-disc"></span>
+      <span id="status-text">Player 1's turn</span>
+    </section>
+
+    <section class="board-wrapper">
+      <div class="column-hover-row" id="hover-row" aria-hidden="true"></div>
+      <div class="board" id="board" role="grid" aria-label="Connect 4 Board"></div>
+    </section>
+
+    <footer class="actions">
+      <button id="btn-undo" class="btn btn-secondary" type="button" disabled>Undo</button>
+      <button id="btn-new-round" class="btn btn-primary" type="button">New Round</button>
+      <button id="btn-reset-scores" class="btn btn-secondary" type="button">Reset Scores</button>
+    </footer>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>
